@@ -13,6 +13,19 @@
 
 ---
 
+## Streamlit Cloud Deployment
+
+1. Push this repository to GitHub.
+2. In Streamlit Community Cloud, create a new app pointing to:
+   - **Main file path**: `streamlit.py`
+   - Root `requirements.txt` and `packages.txt` are included automatically.
+3. Run locally with:
+   ```powershell
+   streamlit run streamlit.py
+   ```
+
+---
+
 ## Local Run (Windows / Dev)
 
 1. **Backend (Django + Waitress)**:

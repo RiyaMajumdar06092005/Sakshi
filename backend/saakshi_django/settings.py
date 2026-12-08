@@ -25,6 +25,10 @@ def _load_dotenv(env_file: Path) -> None:
 
 _load_dotenv(BASE_DIR.parent / ".env")
 
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+if IS_VERCEL and "YOLO_CONFIG_DIR" not in os.environ:
+    os.environ["YOLO_CONFIG_DIR"] = "/tmp/ultralytics"
+
 
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.environ.get(name)
@@ -56,7 +60,7 @@ else:
 
 ALLOWED_HOSTS = _env_list(
     "DJANGO_ALLOWED_HOSTS",
-    ["127.0.0.1", "localhost", "backend", ".localhost"],
+    ["127.0.0.1", "localhost", "backend", ".localhost", ".vercel.app", ".vercel.internal", ".now.sh"],
 )
 
 INSTALLED_APPS = [
@@ -92,7 +96,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "saakshi_django.wsgi.application"
 ASGI_APPLICATION = "saakshi_django.asgi.application"
 
-DB_PATH = os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3"))
+_default_db = "/tmp/db.sqlite3" if IS_VERCEL else str(BASE_DIR / "db.sqlite3")
+DB_PATH = os.environ.get("DJANGO_DB_PATH", _default_db)
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -122,7 +127,7 @@ else:
 
 CSRF_TRUSTED_ORIGINS = _env_list(
     "CSRF_TRUSTED_ORIGINS",
-    ["http://127.0.0.1:3000", "http://localhost:3000"],
+    ["http://127.0.0.1:3000", "http://localhost:3000", "https://*.vercel.app"],
 )
 
 # Security hardening (effective when DEBUG=False)
