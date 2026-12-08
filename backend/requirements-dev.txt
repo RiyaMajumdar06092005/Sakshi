@@ -1,0 +1,6 @@
+# Optional dependencies only needed for Colab notebooks or re-exporting .pt -> .onnx
+ultralytics>=8.3.0
+torch>=2.2.0
+torchvision>=0.17.0
+onnx>=1.16.0
+opencv-python-headless>=4.9.0

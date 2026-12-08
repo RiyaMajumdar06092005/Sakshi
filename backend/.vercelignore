@@ -1,0 +1,10 @@
+# Exclude heavy notebooks, PyTorch weights, and local artifacts from Vercel bundle
+notebook/
+tests/
+models/yolov8n.pt
+models/*.ipynb
+staticfiles/
+db.sqlite3
+__pycache__/
+*.pyc
+requirements-dev.txt

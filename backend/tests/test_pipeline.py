@@ -137,7 +137,7 @@ def test_django_api() -> None:
     # Public health endpoint
     r_health = client.get("/health")
     assert r_health.status_code == 200
-    assert r_health.json()["model"] == "yolov8n.pt"
+    assert r_health.json()["model"] in ("yolov8n.onnx", "yolov8n.pt")
 
     # Protected endpoints must reject unauthenticated callers
     assert client.post("/api/voice-command", data=json.dumps({"command": "hello"}), content_type="application/json").status_code == 401

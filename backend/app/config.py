@@ -8,6 +8,7 @@ MODELS_DIR = BASE_DIR / "models"
 FRONTEND_DIR = PROJECT_ROOT / "fronted"
 
 YOLO_WEIGHTS_PATH = MODELS_DIR / "yolov8n.pt"
+YOLO_ONNX_PATH = MODELS_DIR / "yolov8n.onnx"
 
 # Detection defaults
 DEFAULT_CONFIDENCE = 0.40

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import base64
+import io
 import time
 from typing import Optional
 
-import cv2
 import numpy as np
+from PIL import Image
 
 from .config import DEFAULT_CONFIDENCE, DEFAULT_HORIZONTAL_FOV_DEG
 from .depth_estimator import DistanceEstimator
@@ -22,11 +23,15 @@ from .reasoning import (
 
 
 def decode_image_bytes(raw_bytes: bytes) -> Optional[np.ndarray]:
-    """Decode JPEG/PNG bytes into a BGR OpenCV ndarray."""
+    """Decode JPEG/PNG bytes into a BGR ndarray using Pillow."""
     if not raw_bytes:
         return None
-    buf = np.frombuffer(raw_bytes, dtype=np.uint8)
-    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    try:
+        img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+        rgb = np.asarray(img, dtype=np.uint8)
+        return rgb[:, :, ::-1].copy()
+    except Exception:
+        return None
 
 
 def decode_base64_image(data_url: str) -> Optional[np.ndarray]:
