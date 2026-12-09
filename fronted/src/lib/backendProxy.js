@@ -8,8 +8,7 @@ function getBackendBaseUrl() {
 }
 
 /**
- * Forward an incoming Next.js request at runtime to the internal Django service
- * resolved via Vercel's BACKEND_URL service binding.
+ * Forward an incoming Next.js request at runtime to the Django backend using BACKEND_URL.
  */
 export async function proxyToBackend(request, targetPathname) {
   const baseUrl = getBackendBaseUrl();

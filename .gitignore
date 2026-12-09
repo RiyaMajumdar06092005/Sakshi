@@ -6,7 +6,6 @@ __pycache__/
 venv/
 backend/db.sqlite3
 backend/staticfiles/
-sakshi_users.db
 
 # Node / Next.js
 fronted/node_modules/

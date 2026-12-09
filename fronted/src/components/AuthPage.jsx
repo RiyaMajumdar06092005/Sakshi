@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function AuthPage() {
+export default function AuthPage({ initialMode = "login", onAuthSuccess = null }) {
   const router = useRouter();
-  const [mode, setMode] = useState("login"); // "login" | "register"
+  const [mode, setMode] = useState(initialMode); // "login" | "register"
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,6 +13,11 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [existingUser, setExistingUser] = useState(null);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
 
   useEffect(() => {
     const token = localStorage.getItem("sakshi_token");
@@ -20,15 +25,22 @@ export default function AuthPage() {
     fetch("/api/auth/me", {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((res) => {
-        if (res.ok) router.replace("/");
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user) setExistingUser(data.user);
       })
       .catch(() => {});
-  }, [router]);
+  }, []);
 
   function switchMode(nextMode) {
     setMode(nextMode);
     setError("");
+  }
+
+  function handleLogoutExisting() {
+    localStorage.removeItem("sakshi_token");
+    localStorage.removeItem("sakshi_user");
+    setExistingUser(null);
   }
 
   async function handleSubmit(e) {
@@ -75,7 +87,11 @@ export default function AuthPage() {
 
       localStorage.setItem("sakshi_token", data.token);
       localStorage.setItem("sakshi_user", JSON.stringify(data.user));
-      router.replace("/");
+      if (onAuthSuccess) {
+        onAuthSuccess(data.user);
+      } else {
+        router.replace("/");
+      }
     } catch {
       setError("Could not connect to the server. Please try again.");
       setSubmitting(false);
@@ -100,6 +116,32 @@ export default function AuthPage() {
               : "Create your SAKSHI account."}
           </p>
         </div>
+
+        {existingUser && (
+          <div className="auth-session-banner">
+            <span>
+              Signed in as <strong>{existingUser.name}</strong>
+            </span>
+            <div className="auth-session-actions">
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() =>
+                  onAuthSuccess ? onAuthSuccess(existingUser) : router.push("/")
+                }
+              >
+                Open SAKSHI
+              </button>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={handleLogoutExisting}
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="auth-tabs" role="tablist" aria-label="Authentication mode">
           <button

@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AuthPage from "./AuthPage";
 
 const LANGUAGES = [
   { code: "en-IN", gtts: "en", label: "English (India)" },
@@ -23,6 +25,7 @@ function urgencyColor(urgency) {
 export default function LiveCameraAssistant() {
   const router = useRouter();
   const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
   const videoRef = useRef(null);
@@ -651,7 +654,10 @@ export default function LiveCameraAssistant() {
     async function verifyAuth() {
       const token = localStorage.getItem("sakshi_token");
       if (!token) {
-        router.replace("/auth");
+        if (active) {
+          setIsAuthenticated(false);
+          setAuthChecked(true);
+        }
         return;
       }
       try {
@@ -661,25 +667,32 @@ export default function LiveCameraAssistant() {
         if (!res.ok) {
           localStorage.removeItem("sakshi_token");
           localStorage.removeItem("sakshi_user");
-          router.replace("/auth");
+          if (active) {
+            setIsAuthenticated(false);
+            setAuthChecked(true);
+          }
           return;
         }
         const data = await res.json();
         if (active) {
           setCurrentUser(data.user);
+          setIsAuthenticated(true);
           setAuthChecked(true);
         }
       } catch {
-        // If backend check fails transiently, fall back to cached user or /auth
         const cached = localStorage.getItem("sakshi_user");
         if (cached && active) {
           try {
             setCurrentUser(JSON.parse(cached));
+            setIsAuthenticated(true);
             setAuthChecked(true);
             return;
           } catch {}
         }
-        router.replace("/auth");
+        if (active) {
+          setIsAuthenticated(false);
+          setAuthChecked(true);
+        }
       }
     }
 
@@ -717,8 +730,9 @@ export default function LiveCameraAssistant() {
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {});
     }
-    router.replace("/auth");
-  }, [router, stopLiveCamera]);
+    setCurrentUser(null);
+    setIsAuthenticated(false);
+  }, [stopLiveCamera]);
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -779,6 +793,19 @@ export default function LiveCameraAssistant() {
     );
   }
 
+  if (!isAuthenticated) {
+    return (
+      <AuthPage
+        initialMode="login"
+        onAuthSuccess={(user) => {
+          setCurrentUser(user);
+          setIsAuthenticated(true);
+          setAuthChecked(true);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -821,6 +848,12 @@ export default function LiveCameraAssistant() {
               👤 {currentUser.name}
             </span>
           )}
+          <Link href="/login" className="header-link">
+            Login
+          </Link>
+          <Link href="/register" className="header-link">
+            Register
+          </Link>
           <button type="button" className="logout-btn" onClick={handleLogout}>
             Logout
           </button>
